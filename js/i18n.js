@@ -121,6 +121,7 @@ const I18N = {
     "err.interests": "Please pick at least 3 interests.",
     "err.exists": "An account with this email already exists.",
     "err.login": "Email or password is incorrect.",
+    "err.save": "Couldn't reach the server. Check your internet and try again.",
 
     // Dashboard
     "dash.title": "Discover",
@@ -422,6 +423,7 @@ const I18N = {
     "err.interests": "يرجى اختيار 3 اهتمامات على الأقل.",
     "err.exists": "يوجد حساب مسجّل بهذا البريد الإلكتروني.",
     "err.login": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "err.save": "تعذّر الاتصال بالخادم. تحقّق من الإنترنت وحاول مرة أخرى.",
 
     "dash.title": "اكتشف",
     "dash.hello": "أهلاً {name} 👋",

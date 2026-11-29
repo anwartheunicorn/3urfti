@@ -1,0 +1,4 @@
+# Downloaded libraries (npm install brings them back)
+node_modules/
+# Your local test database (only on your computer)
+.data/
