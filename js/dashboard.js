@@ -349,7 +349,7 @@ $("profile-body").addEventListener("click", (e) => {
   if (button) toggleConnect(button.dataset.id);
 });
 
-$("logout").addEventListener("click", () => { Store.logout(); location.href = "index.html"; });
+$("logout").addEventListener("click", async () => { await Store.logout(); location.href = "index.html"; });
 
 /* ---------- Customize my look: icon, icon colour and page background ---------- */
 const ALL_BACKGROUNDS = [...PAGE_BACKGROUNDS, ...PREMIUM_BACKGROUNDS];

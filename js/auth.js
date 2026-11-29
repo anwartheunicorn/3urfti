@@ -170,6 +170,7 @@ signupForm.addEventListener("submit", async (e) => {
     location.href = "dashboard.html";
   } catch (err) {
     if (err.message === "exists") { goToStep(1); showError("email", "err.exists"); }
+    else UI.toast(t("err.save"));
   }
 });
 
@@ -189,9 +190,13 @@ loginForm.addEventListener("submit", async (e) => {
 });
 
 document.querySelectorAll("[data-demo]").forEach((button) => {
-  button.addEventListener("click", () => {
-    Store.loginAs(button.dataset.demo);
-    location.href = "dashboard.html";
+  button.addEventListener("click", async () => {
+    try {
+      await Store.loginAs(button.dataset.demo); // wait for the server to log us in
+      location.href = "dashboard.html";
+    } catch {
+      UI.toast(t("err.save"));
+    }
   });
 });
 

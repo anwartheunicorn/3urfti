@@ -1,0 +1,17 @@
+{
+  "name": "3urfti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "'3urfti (غرفتي): the website plus its backend server. Runs on Google Cloud Run with a Firestore database; on your own computer it needs no installing.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^7.11.0"
+  }
+}

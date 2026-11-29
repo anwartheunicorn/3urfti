@@ -42,11 +42,11 @@ flowchart LR
 | Layer | Prototype (this folder) | Production |
 |---|---|---|
 | Frontend | HTML + Tailwind CSS (CDN) + plain JavaScript | Next.js (React) + Tailwind CSS (compiled) + `next-intl` |
-| Backend | none — `localStorage` pretends to be the database | Node.js + Express (or NestJS), TypeScript |
-| Database | `localStorage` | PostgreSQL (Supabase or Neon) |
-| Auth | SHA-256 hash in the browser (demo only) | Argon2id password hashes, httpOnly session cookie, university-email verification |
+| Backend | `server/server.js`: plain Node.js on **Google Cloud Run** (§11) | Node.js + Express (or NestJS), TypeScript |
+| Database | **Firestore** on Google Cloud (a file on your own computer) | PostgreSQL (Supabase or Neon) |
+| Auth | scrypt password hashes + signed httpOnly cookie, on the server | Argon2id password hashes, httpOnly session cookie, university-email verification |
 | Chatbot | Rule-based helper in the browser | Backend endpoint → Claude API with tool use |
-| Hosting | Open the `.html` file | Vercel (web) + Render/Fly.io (API) + managed Postgres + Cloudflare R2 (photos) |
+| Hosting | Cloud Run serves both the pages and `/api/*` (`deploy.ps1`) | Vercel (web) + Render/Fly.io (API) + managed Postgres + Cloudflare R2 (photos) |
 
 ---
 
@@ -428,8 +428,30 @@ app.post("/api/chat", requireAuth, rateLimit("chat"), async (req, res) => {
 | `js/tailwind-config.js` | '3urfti brand colours for Tailwind |
 | `js/i18n.js` | All English + Arabic text, the language toggle, RTL switch |
 | `js/data.js` | Universities, interests and 24 sample students |
-| `js/store.js` | Pretend database in `localStorage` (users, session, connections) |
+| `js/store.js` | Link to the server: loads `/api/state` once, keeps a copy, sends every change to the API |
+| `server/server.js` | Backend API + website files, 🔒 gender gate (§11) |
+| `server/db.js` | Firestore on Cloud Run, `.data/db.json` locally |
+| `deploy.ps1` | One-command deploy to Google Cloud |
 | `js/ui.js` | Shared helpers: modals, toast, avatars, icons |
 | `js/auth.js` | Landing page logic: onboarding steps, validation, log in |
 | `js/dashboard.js` | Filters, cards, profile modal, Ask to Connect, 🔒 gender gate |
 | `js/chatbot.js` | Floating helper: intents, match suggestions, housing answers |
+
+---
+
+## 11. Backend v1 on Google Cloud (built)
+
+| Method & path | What it does |
+|---|---|
+| `GET /api/state` | Everything a page needs: my id, 🔒 same-gender profiles, my requests and chats, premium, background |
+| `POST /api/auth/register` · `login` · `demo` · `logout` | Accounts and the login cookie (rate-limited) |
+| `PATCH /api/me` | Look, photo, where from, budget — `gender`, `name`, `email` are ignored |
+| `PUT /api/me/background` | Premium background photo (own Firestore document, max ~1 MB) |
+| `POST /api/connections` `{ from, to, status }` | Send / accept / cancel / decline. You must be one side; 🔒 other side must be your gender |
+| `POST /api/messages` `{ from, to, text }` | Chat. 🔒 same gender only; only sample students may "send" to you (demo replies) |
+
+**Firestore collections:** `users` (accounts + sample students someone customised), `connections` (id `from__to`), `messages`, `backgrounds`.
+
+**Hosting:** one Cloud Run service (`urfti`, region `europe-west1`) runs `server/server.js`, which serves the pages and the API from the same address, so no CORS setup is needed. `deploy.ps1` enables the APIs, creates the Firestore database, grants the runtime account `roles/datastore.user`, makes `SESSION_SECRET` on first deploy, and runs `gcloud run deploy --source .` (Cloud Build installs `@google-cloud/firestore` in the cloud).
+
+**Still to do from §8:** email verification, block/report, moving `SESSION_SECRET` into Secret Manager, photos into Cloud Storage, and the Claude-powered `/api/chat` from §7.
